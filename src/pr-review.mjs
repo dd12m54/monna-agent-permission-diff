@@ -18,7 +18,8 @@ function git(cwd,args,maxBuffer=4000000){
 // because its exact bytes cannot round-trip through a JavaScript string.
 function changedPaths(cwd,mergeBase,head){
  const raw=gitBytes(cwd,['diff','--no-ext-diff','--no-textconv','--no-renames','--name-only','-z',mergeBase,head,'--']);
- const decoder=new TextDecoder('utf-8',{fatal:true});
+ // A leading BOM is part of a pathname, not an encoding marker to discard.
+ const decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
  return raw.toString('latin1').split('\0').filter(Boolean).map(chunk=>{
   const bytes=Buffer.from(chunk,'latin1');
   try{return {path:decoder.decode(bytes),exact:true};}catch{return {path:chunk,exact:false};}
